@@ -4,6 +4,8 @@
 
   const $  = (s, r) => (r || document).querySelector(s);
   const API = p => new URL("../../../../api/votacion/" + p, location.href).href;
+  const BACKEND = String(window.JISIC_VOTE_API || "").trim();   // URL de Google Apps Script (modo sin servidor)
+  const ERR_STATUS = { already_voted:409, closed:403, upcoming:403, rate_limited:429, bad_request:400, busy:429 };
   const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const COLORS = { a:"#9dff32", b:"#35e0ff", c:"#b18cff", d:"#ffb454" };
@@ -17,14 +19,22 @@
   ];
 
   const vt = $("#vt");
-  const S = { data:null, sel:null, seen:new Set(), firstLoad:true, filter:"all", offset:0, t0:Date.now(), failures:0 };
+  const S = { data:null, sel:null, seen:new Set(), firstLoad:true, filter:"all", offset:0, t0:Date.now(), failures:0, mine:null, mineChecked:false };
   let memTok = null;
 
   /* ───────────── utilidades ───────────── */
   function rand(){ const a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2,"0")).join(""); }
+  const TOKEN_KEY = "jisic_vote_token";
+  function cookieTok(){ const m = document.cookie.match(/(?:^|;\s*)jisic_vt=([A-Za-z0-9]{16,64})/); return m ? m[1] : null; }
   function token(){
-    try { let t = localStorage.getItem("jisic_vote_token"); if (!t || t.length < 16){ t = rand(); localStorage.setItem("jisic_vote_token", t); } return t; }
-    catch(e){ return memTok || (memTok = rand()); }
+    let t = null;
+    try { t = localStorage.getItem(TOKEN_KEY); } catch(e){}
+    if (!t || t.length < 16 || t.length > 64) t = cookieTok();
+    if (!t || t.length < 16) t = memTok || rand();
+    memTok = t;
+    try { localStorage.setItem(TOKEN_KEY, t); } catch(e){}
+    try { document.cookie = "jisic_vt=" + t + "; Max-Age=31536000; Path=/; SameSite=Lax"; } catch(e){}
+    return t;
   }
   const p2 = n => String(n).padStart(2,"0");
   const fmt = n => n.toLocaleString("es-EC");
@@ -331,31 +341,57 @@
     renderStatus(d); renderOptions(d); renderStats(d); HudMap.setData(d); detectNew(d); tickClock();
   }
 
+  /* ---- acceso a datos ---- */
+  async function apiEstado(){
+    if (!BACKEND){
+      const r = await fetch(API("estado") + "?t=" + token(), { credentials:"same-origin", cache:"no-store" });
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }
+    const first = !S.mineChecked;                       // el token solo se envía en la primera consulta
+    const u = BACKEND + (BACKEND.indexOf("?") >= 0 ? "&" : "?") + "action=estado" + (first ? "&t=" + encodeURIComponent(token()) : "");
+    const r = await fetch(u, { cache:"no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    if (first){ S.mine = d.my_vote || null; S.mineChecked = true; } else d.my_vote = S.mine;
+    return d;
+  }
+  async function apiVotar(body){
+    if (!BACKEND){
+      const r = await fetch(API("votar"), { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) });
+      return { status:r.status, j: await r.json().catch(() => ({})) };
+    }
+    // text/plain evita la petición previa (preflight) que Apps Script no admite
+    const r = await fetch(BACKEND, { method:"POST", body:JSON.stringify(Object.assign({ action:"votar" }, body)) });
+    const j = await r.json().catch(() => ({}));
+    if (j.state){ S.mine = j.state.my_vote || S.mine; S.mineChecked = true; }
+    return { status: j.ok ? 200 : (ERR_STATUS[j.error] || 500), j };
+  }
+
   async function poll(){
     clearTimeout(poll.h);
     try {
-      const r = await fetch(API("estado") + "?t=" + token(), { credentials:"same-origin", cache:"no-store" });
-      if (!r.ok) throw new Error(r.status);
-      apply(await r.json());
+      apply(await apiEstado());
     } catch(e){
       S.failures++; vt.dataset.state = "offline"; $("#vtStatus span").textContent = "Sin conexión con el servidor";
       if (!S.data) setMsg("No pudimos conectar con el servidor de votación. Reintentando…", "err");
     }
-    poll.h = setTimeout(poll, Math.min(15000, 3500 * (1 + S.failures)));
+    const base = BACKEND ? 15000 : 3500;      // con Apps Script se consulta menos seguido
+    poll.h = setTimeout(poll, Math.min(60000, base * (1 + S.failures)));
   }
 
   async function submit(){
     if (!S.sel || locked()) return;
     S.busy = true; $("#vtConfirm").disabled = true; setMsg("Transmitiendo tu voto…");
     try {
-      const r = await fetch(API("votar"), { method:"POST", credentials:"same-origin", headers:{ "Content-Type":"application/json" },
-        body:JSON.stringify({ option:S.sel, token:token(), dwell:Date.now() - S.t0, hp:$("#vtHp").value }) });
-      const j = await r.json().catch(() => ({}));
+      const res = await apiVotar({ option:S.sel, token:token(), dwell:Date.now() - S.t0, hp:$("#vtHp").value });
+      const j = res.j, st = res.status;
       S.busy = false;
-      if (r.ok && j.state){ apply(j.state); toast("¡Voto registrado! Gracias por participar"); }
-      else if (r.status === 409){ if (j.state) apply(j.state); toast("Ya habías votado desde este navegador", true); }
-      else if (r.status === 403){ setMsg(j.error === "closed" ? "La votación ya cerró." : "La votación aún no está abierta.", "err"); poll(); }
-      else if (r.status === 429){ setMsg("Demasiados intentos desde tu red. Inténtalo más tarde.", "err"); paintSel(); }
+      if (st === 200 && j.state){ apply(j.state); toast("¡Voto registrado! Gracias por participar"); }
+      else if (st === 409){ if (j.state) apply(j.state); toast("Ya habías votado desde este navegador", true); }
+      else if (st === 403){ setMsg(j.error === "closed" ? "La votación ya cerró." : "La votación aún no está abierta.", "err"); poll(); }
+      else if (st === 429){ setMsg("Demasiados intentos. Inténtalo en unos minutos.", "err"); paintSel(); }
       else { setMsg("No se pudo registrar el voto. Inténtalo de nuevo.", "err"); paintSel(); }
     } catch(e){ S.busy = false; setMsg("Error de conexión. Inténtalo de nuevo.", "err"); paintSel(); }
   }
