@@ -1,0 +1,8 @@
+{
+  "name": "jisic-2027",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sitio JISIC 2027 + API de votación temática (Node.js, sin dependencias ni base de datos)",
+  "scripts": { "start": "node backend/server.js" },
+  "engines": { "node": ">=18" }
+}

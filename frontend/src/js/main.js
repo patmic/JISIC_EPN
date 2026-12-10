@@ -8,7 +8,8 @@
     workshop:   { label:"Workshop",    color:"#ffb454" },
     networking: { label:"Networking",  color:"#ff7ab8" },
     concurso:   { label:"Concurso",    color:"#ffd84d" },
-    podcast:    { label:"Podcast",     color:"#2fe0c8" }
+    podcast:    { label:"Podcast",     color:"#2fe0c8" },
+    votacion:   { label:"Votación",    color:"#c8ff4d" }
   };
   const catBadge = k => '<span class="cat cat--' + k + '"><i aria-hidden="true"></i>' + CATS[k].label + '</span>';
   const EVENTS = [
@@ -36,6 +37,9 @@
     { date:"2026-11-25", page:"2026_10_14_XIV_ConcursoIA", cats:["concurso"], type:"Concurso", title:"Concurso de IA",
       venue:"Salas de cómputo JISIC", speaker:"Comité organizador JISIC",
       body:"Concurso Ingenio Artificial: equipos de 3 estudiantes resuelven un desafío de visión por computador con redes neuronales profundas." },
+    { date:"2027-01-15", page:"2027_01_15_XIV_VotacionTematica", cats:["votacion"], type:"Votación", title:"Votación temática de la JISIC 2027",
+      venue:"En línea · abierta hasta el 30 de enero de 2027", speaker:"Comunidad JISIC",
+      body:"Participa en la elección de la temática oficial de JISIC 2027. Vota, mira la tendencia y el mapa de calor en vivo. La votación cierra el 30 de enero de 2027." },
     { date:"2026-12-01", page:"2026_12_01_XIV_PodcastTECH", cats:["podcast"], type:"Podcast", title:"FUTURO & TECH",
       venue:"Por confirmar", speaker:"Por confirmar",
       body:"Podcast sobre Innovación y Tecnologías Emergentes." }
@@ -285,7 +289,7 @@
   const cdW = document.getElementById("cdWeeks"), cdD = document.getElementById("cdDays"), cdH = document.getElementById("cdHours");
   function updateCountdown(){
     const ev = activeItem && activeItem.kind === "event" ? activeItem : null;
-    if (!ev || ev.type === "Podcast" || ev.type === "Concurso"){ cdBox.hidden = true; return; }  /* traen su propia ficha con cronómetro */
+    if (!ev || ev.type === "Podcast" || ev.type === "Concurso" || ev.type === "Votación"){ cdBox.hidden = true; return; }  /* traen su propia ficha con cronómetro */
     const [y, m, d] = ev.date.split("-").map(Number);
     const left = new Date(y, m - 1, d).getTime() - Date.now();
     cdBox.hidden = left <= 0;
@@ -875,8 +879,7 @@
         : "<b>" + n + "</b> " + (n === 1 ? "coincidencia" : "coincidencias") + " · Enter para ir a la primera";
     } else {
       hintEl.classList.remove("is-empty");
-      hintEl.innerHTML = "<b>" + n + "</b> " + (n === 1 ? "evento" : "eventos") +
-                          " · " + MODE_LABEL[mode] + " · arrastra el nodo";
+      hintEl.textContent = "";
     }
     document.getElementById("agenda-submit").disabled = n === 0;
   }

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" class="is-frame">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Votación temática de la JISIC 2027 — XIV JISIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../../../css/style.css">
+<link rel="stylesheet" href="../../../css/votacion.css">
+</head>
+<body>
+<main class="vt" id="vt" data-state="loading" data-voted="0">
+
+  <header class="vt-head">
+    <div class="vt-head__row">
+      <span class="cat cat--votacion"><i aria-hidden="true"></i>Votación</span>
+      <span class="vt-live" id="vtStatus" role="status"><i aria-hidden="true"></i><span>Conectando…</span></span>
+    </div>
+    <h2 class="vt-title">Elige la temática de la JISIC 2027</h2>
+    <p class="vt-invite"><strong>VOTA YA...!</strong><br>Ahora tú decides.</p>
+  </header>
+
+  <div class="vt-final" id="vtFinal" hidden>
+    <small>Votación cerrada · Temática ganadora</small>
+    <strong id="vtFinalName"></strong>
+  </div>
+
+  <div class="vt-grid">
+    <!-- ─────────── VOTO + TENDENCIA ─────────── -->
+    <section class="vt-panel vt-vote" aria-label="Tu voto">
+
+      <div class="vt-options" id="vtOptions" role="radiogroup" aria-label="Opciones de temática"></div>
+
+      <input class="vt-hp" id="vtHp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <div class="vt-actions">
+        <button class="vt-confirm" id="vtConfirm" type="button" disabled>
+          <span>Confirmar voto</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="vt-msg" id="vtMsg" aria-live="polite">Selecciona una opción para votar.</p>
+      </div>
+    </section>
+
+    <!-- ─────────── MAPA HUD ─────────── -->
+    <section class="vt-panel vt-hud" aria-label="Clúster de votos">
+      <div class="vt-map" id="vtMapBox">
+        <canvas id="vtMap" aria-label="Clúster temático: cada voto es una partícula agrupada alrededor de su opción"></canvas>
+        <div class="vt-map__scan" aria-hidden="true"></div>
+        <i class="vt-corner vt-corner--tl"></i><i class="vt-corner vt-corner--tr"></i>
+        <i class="vt-corner vt-corner--bl"></i><i class="vt-corner vt-corner--br"></i>
+        <div class="vt-tip" id="vtTip" hidden></div>
+        <p class="vt-map__empty" id="vtMapEmpty" hidden>Aún no hay votos. ¡Sé la primera persona en votar!</p>
+      </div>
+
+      <div class="vt-hud__bar">
+        <div class="vt-hud__right">
+          <div class="vt-chips" id="vtChips" role="group" aria-label="Filtrar por opción"></div>
+          <div class="vt-count" aria-live="polite"><b id="stTotal">0</b><span id="stLabel">votos</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="vt-toast" id="vtToast" role="status" aria-live="polite" hidden></div>
+</main>
+<script src="../../../js/votacion.js"></script>
+</body>
+</html>

@@ -1,2 +1,4 @@
 .claude/
 .vscode/
+storage/database/.vote_salt
+storage/database/votos.jsonl
