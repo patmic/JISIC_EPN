@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es" class="is-frame">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Episodio #3: conversatorio con José Lucio y estudiantes destacados — Road to JISIC 2027</title>
+<link rel="stylesheet" href="../../../css/style.css">
+</head>
+<body>
+<main class="embed">
+  <article class="pc"
+           data-start="2026-12-10T14:00:00-05:00"
+           data-link="https://www.youtube.com/@fis-epn/streams">
+    <header class="pc__head">
+      <span class="pc__road">Road to <b>JISIC</b> <em>2027</em></span>
+      <span class="cat cat--podcast"><i aria-hidden="true"></i>Podcast</span>
+    </header>
+
+    <h2 class="pc__theme"><small>Episodio #3 · Conversatorio</small>“José Lucio y estudiantes destacados del Concurso de IA y la Hackatón del IESS”</h2>
+
+    <div class="pc__body">
+      <figure class="pc__speaker">
+        <img class="pc__photo" src="../../../assets/images/podcast/jose_lucio.jpg" alt="PhD. José Lucio">
+        <figcaption>
+          <p class="pc__name">PhD. José Lucio</p>
+          <p class="pc__role"><b>Docente EPN</b> · Doctor en Modelado Computacional</p>
+        </figcaption>
+      </figure>
+
+      <div class="pc__side">
+        <ul class="pc__info">
+          <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Jueves, 10 de diciembre de 2026</li>
+          <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14h00</li>
+          <li><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>Transmisión en vivo · YouTube FIS</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 13h16v7H4zM8 13V9l4-6 4 6v4M9 16.5h6"/></svg>Votación en vivo: temática JISIC 2027</li>
+        </ul>
+
+        <div>
+          <p class="pc__timer-label">Inicia en</p>
+          <div class="pc__timer" role="timer" aria-label="Tiempo restante para el inicio del podcast">
+            <div class="pc__unit"><b data-u="d">00</b><span>días</span></div>
+            <div class="pc__unit"><b data-u="h">00</b><span>horas</span></div>
+            <div class="pc__unit"><b data-u="m">00</b><span>min</span></div>
+            <div class="pc__unit"><b data-u="s">00</b><span>seg</span></div>
+          </div>
+        </div>
+
+        <a class="pc__cta"><span>Ir al podcast</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+
+    <aside class="pc__vote">
+      <span class="cat cat--votacion"><i aria-hidden="true"></i>Votación</span>
+      <p><b>Elige la temática de la JISIC 2027.</b> La votación se abre en vivo durante este episodio y sigue abierta hasta el 30 de enero de 2027.</p>
+      <button type="button" onclick="parent.postMessage({go:'2027_01_15_XIV_VotacionTematica'},'*')">Votar ahora<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </aside>
+  </article>
+  <style>
+    .cat--votacion{--cat:#c8ff4d;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13h16v7H4zM8 13V9l4-6 4 6v4M9 16.5h6'/%3E%3C/svg%3E")}
+    .pc__vote{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;padding:14px 16px;border-radius:18px;border:1px solid rgba(200,255,77,.35);background:rgba(200,255,77,.07)}
+    .pc__vote p{flex:1;min-width:220px;margin:0;font:400 clamp(14px,1vw,16px)/1.45 var(--font);color:var(--ink-dim)}
+    .pc__vote p b{font-weight:600;color:var(--ink)}
+    .pc__vote button{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:0;background:#c8ff4d;color:#0b0d0a;font:700 15px/1 var(--font);cursor:pointer;transition:transform .2s}
+    .pc__vote button:hover{transform:translateY(-2px)}
+    .pc__vote button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    .pc__vote svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <script src="../../../js/podcast.js"></script>
+</main>
+</body>
+</html>

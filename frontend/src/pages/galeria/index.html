@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es" class="is-frame">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Galería — XIV JISIC</title>
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/galeria.css">
+</head>
+<body>
+<main class="embed gal" id="gal">
+  <header class="gal-head">
+    <div>
+      <h2 class="stage__title">Galería</h2>
+      <p class="gal-total" id="galTotal"></p>
+    </div>
+    <div class="gal-chips" id="galChips" role="group" aria-label="Filtrar por evento"></div>
+  </header>
+
+  <div id="galList"></div>
+
+  <div class="gal-box" id="galBox" role="dialog" aria-modal="true" aria-labelledby="galBoxTitle" hidden>
+    <figure class="gal-box__fig">
+      <img id="galBoxImg" alt="">
+      <figcaption class="gal-box__cap">
+        <span id="galBoxCat"></span>
+        <span class="gal-box__txt"><b id="galBoxTitle"></b><small id="galBoxSub"></small></span>
+        <span class="gal-box__num" id="galBoxNum"></span>
+      </figcaption>
+    </figure>
+    <button type="button" class="gal-box__btn gal-box__prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" class="gal-box__btn gal-box__next" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" class="gal-box__btn gal-box__close" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+
+  <script src="../../js/galeria.js"></script>
+</main>
+</body>
+</html>

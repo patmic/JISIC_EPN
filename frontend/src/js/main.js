@@ -37,12 +37,12 @@
     { date:"2026-11-25", page:"2026_10_14_XIV_ConcursoIA", cats:["concurso"], type:"Concurso", title:"Concurso de IA",
       venue:"Salas de cómputo JISIC", speaker:"Comité organizador JISIC",
       body:"Concurso Ingenio Artificial: equipos de 3 estudiantes resuelven un desafío de visión por computador con redes neuronales profundas." },
+    { date:"2026-12-10", page:"2026_12_10_XIV_Podcast_JoseLucio", cats:["podcast"], type:"Podcast", title:"Episodio #3: José Lucio y estudiantes destacados",
+      venue:"Evento virtual", speaker:"PhD. José Lucio",
+      body:"Road to JISIC 2027 · Episodio #3 del Podcast Ctrl-Z: conversatorio con el PhD. José Lucio y estudiantes destacados del Concurso de IA y la Hackatón del IESS, con votación en vivo de la temática de JISIC 2027. Jueves, 10 de diciembre de 2026, 14h00 (transmisión en vivo por las redes de la FIS)." },
     { date:"2027-01-15", page:"2027_01_15_XIV_VotacionTematica", cats:["votacion"], type:"Votación", title:"Votación temática de la JISIC 2027",
       venue:"En línea · abierta hasta el 30 de enero de 2027", speaker:"Comunidad JISIC",
-      body:"Participa en la elección de la temática oficial de JISIC 2027. Vota, mira la tendencia y el mapa de calor en vivo. La votación cierra el 30 de enero de 2027." },
-    { date:"2026-12-01", page:"2026_12_01_XIV_PodcastTECH", cats:["podcast"], type:"Podcast", title:"FUTURO & TECH",
-      venue:"Por confirmar", speaker:"Por confirmar",
-      body:"Podcast sobre Innovación y Tecnologías Emergentes." }
+      body:"Participa en la elección de la temática oficial de JISIC 2027. Vota, mira la tendencia y el mapa de calor en vivo. La votación cierra el 30 de enero de 2027." }
   ];
 
   const PAGES = [
@@ -53,7 +53,10 @@
         ["Comité directivo","PhD. Diana Yacchirema · MSc. Viviana Párraga · MSc. Marcela Saavedra"],
         ["Comunicación","MSc. Gabriela García"],
         ["Web master","MSc. Hernán Ordoñez"]
-      ] }
+      ] },
+    { id:"galeria", title:"Galería",
+      body:"Fotos de los eventos de la XIV JISIC, agrupadas por evento.",
+      meta:[] }
   ];
   const HOME = { id:"home", title:"XIV JISIC",
     body:"XIV Jornadas JISIC · nueva temporada de octubre de 2026 a diciembre de 2027. Concurso de IA, networking, workshops, conferencias y podcast.",
@@ -281,8 +284,15 @@
     const f = document.createElement("iframe");
     f.className = "page-frame";
     f.title = item.title;
-    f.src = "./src/pages/" + dir + "/index.html";
+    f.src = "./src/pages/" + dir + "/index.html" + (dir === "galeria" && galeriaAlbum ? "#" + galeriaAlbum : "");
     pageBox.appendChild(f);
+  }
+  /* Álbum que la galería debe mostrar filtrado (lo pide una ficha con {go:"galeria", album:"..."}). */
+  let galeriaAlbum = "";
+  function setGaleriaAlbum(album){
+    galeriaAlbum = album || "";
+    const f = pageBox.dataset.dir === "galeria" ? pageBox.querySelector("iframe") : null;
+    if (f) f.src = "./src/pages/galeria/index.html#" + galeriaAlbum;
   }
 
   const cdBox = document.getElementById("countdown");
@@ -1001,6 +1011,7 @@
       const item = key === "evento" ? nextUpcomingEvent()
         : key === "home" ? HOME_ITEM
         : PAGE_ITEMS.filter(p => p.id === key)[0];
+      if (key === "galeria") setGaleriaAlbum("");
       if (item) goTo(item.f, true);
     });
   });
@@ -1009,8 +1020,14 @@
     const key = e.data && e.data.go;
     if (typeof key !== "string") return;
     let item;
+    const page = PAGE_ITEMS.filter(p => p.id === key)[0];
+    const evPage = EV.filter(x => x.page === key)[0];
     if (key === "evento") item = nextUpcomingEvent();
-    else if (key === "comite") item = PAGE_ITEMS.filter(p => p.id === key)[0];
+    else if (page){
+      item = page;
+      if (key === "galeria") setGaleriaAlbum(e.data.album);
+    }
+    else if (evPage) item = evPage;
     else {
       const cats = key.split(",");
       const pool = EV.filter(x => x.cats.some(c => cats.indexOf(c) >= 0));
@@ -1039,9 +1056,14 @@
   io.observe(section);
 
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  /* Página de llegada: al abrir el sitio se muestra el Concurso de IA.
-     Para cambiarla, pon aquí el "page" de otro evento (o "" para volver a "Hoy"). */
-  const LANDING_PAGE = "2026_10_14_XIV_ConcursoIA";
+  /* Página de llegada según la fecha (hora de Ecuador): se usa la primera fila cuya fecha "hasta"
+     no haya pasado. Para cambiarla, edita las filas; si ninguna aplica, el sitio abre en "Hoy". */
+  const LANDING = [
+    { hasta:"2026-12-10", page:"2026_12_10_XIV_Podcast_JoseLucio" },  /* hoy: Road to JISIC, Episodio #3 */
+    { hasta:"2027-01-30", page:"2027_01_15_XIV_VotacionTematica" }    /* luego: votación de la temática */
+  ];
+  const hoyEC = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+  const LANDING_PAGE = (LANDING.filter(l => hoyEC <= l.hasta)[0] || {}).page || "";
   const landing = EV.filter(e => e.page === LANDING_PAGE)[0];
   requestAnimationFrame(() => goTo(landing ? landing.f : (todayIn ? todayF : 0), false));
 })();

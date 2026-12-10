@@ -33,6 +33,8 @@
           <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Miércoles, 25 de noviembre de 2026</li>
           <li><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Salas de cómputo JISIC</li>
         </ul>
+        <button type="button" class="pc__fotos" onclick="parent.postMessage({go:'galeria',album:'concurso-ia-2026'},'*')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 8"/></svg>Ver fotos del concurso</button>
         </div>
       </div>
     </div>
@@ -69,6 +71,10 @@
     .pc__bases p{margin:0;font:400 clamp(15px,1vw,17px)/1.5 var(--font);color:var(--ink-dim)}
     .pc__bases b{font-weight:600;color:var(--ink)}
     .pc__bases-wide{grid-column:1/-1}
+    .pc__fotos{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:11px 18px;border-radius:999px;border:1px solid rgba(255,216,77,.5);background:rgba(255,216,77,.12);color:#ffd84d;font:600 14px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .2s}
+    .pc__fotos:hover{background:rgba(255,216,77,.22)}
+    .pc__fotos:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+    .pc__fotos svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     @media (max-width:760px){.pc__bases{grid-template-columns:1fr}}
   </style>
 </main>
